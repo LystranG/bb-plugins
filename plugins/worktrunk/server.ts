@@ -89,6 +89,7 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
     experimental_signals: hostSignals,
   });
 
+  // Short per-host TTL avoids hammering `wt --version` on every composer picker render.
   const availabilityCache = new Map<string, AvailabilityCacheEntry>();
 
   async function readSettings(): Promise<EffectiveSettings> {
@@ -235,6 +236,7 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
         };
       }
 
+      // Worktrunk derives the directory path from the branch name template, so resolve the branch before creating it.
       const explicitBranch = context.inputs.branchName?.trim();
       if (!explicitBranch) {
         context.report.step("Waiting for branch name");
@@ -487,6 +489,7 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
     },
   });
 
+  // Best-effort sync of BB thread lifecycle state to `wt config state marker`, scoped strictly to worktrunk environments.
   async function syncMarkerForThread(environmentId: string | null | undefined, marker: string | null): Promise<void> {
     if (!environmentId) return;
     const { syncThreadMarkers, wtBinaryPath } = await readSettings();

@@ -256,6 +256,7 @@ export function parseWtVersion(stdout: string): string | null {
   return match ? match[0] : (trimmed.split(/\r?\n/)[0] ?? null);
 }
 
+// Canonicalize symlinks (e.g. macOS /var -> /private/var) so BB path claims match `wt list`.
 export function canonicalizePath(targetPath: string): string {
   try {
     return realpathSync(targetPath);
@@ -309,6 +310,7 @@ export const defaultCommandRunner: CommandRunner = (binary, args, options) =>
     );
   });
 
+// In non-TTY host workers `wt` aborts on unapproved `.config/wt.toml` hooks; enrich the error with pending commands.
 export async function formatApprovalError(
   binary: string,
   repositoryPath: string,

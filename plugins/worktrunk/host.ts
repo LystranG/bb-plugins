@@ -278,9 +278,11 @@ export function createHostHandlers(deps?: {
       const exists = pathExists(input.worktreePath);
 
       if (exists) {
+        // Terminate lingering dev servers/LSPs holding handles inside the worktree before removal.
         await killProcesses({ directories: [input.worktreePath] });
       }
 
+      // Target the path when present (handles detached HEADs), or fall back to branch name to prune stale metadata.
       const target = exists ? input.worktreePath : (input.branch ?? input.worktreePath);
       const result = await run(
         binary,

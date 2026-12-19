@@ -31,11 +31,13 @@ const existingWorktrunkInputsSchema = z
   })
   .strict();
 
+// Defaulting to a create payload lets BB accept `{}` when invoked via CLI or before UI mounts.
 export const worktrunkInputsSchema = z
   .union([existingWorktrunkInputsSchema, createWorktrunkInputsSchema])
   .default({ kind: "create", baseBranch: { kind: "default" } });
 export type WorktrunkInputs = z.infer<typeof worktrunkInputsSchema>;
 
+// Stored privately on the BB environment row so restore and remove distinguish adopted vs managed worktrees.
 export const worktrunkResourceSchema = z.discriminatedUnion("mode", [
   z
     .object({
