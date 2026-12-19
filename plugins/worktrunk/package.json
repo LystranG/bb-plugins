@@ -1,0 +1,70 @@
+{
+  "name": "@lystran/bb-plugin-worktrunk",
+  "version": "0.1.0",
+  "description": "Create and manage BB thread worktrees with Worktrunk (wt), including hooks, custom path templates, and live status markers.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LystranG/bb-plugins.git",
+    "directory": "plugins/worktrunk"
+  },
+  "keywords": [
+    "bb-plugin",
+    "worktrunk",
+    "worktree",
+    "git",
+    "environment"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "bb": ">=0.52.0",
+    "bbPluginSdk": ">=0.6.255"
+  },
+  "files": [
+    "dist",
+    "PLUGIN_OVERVIEW.md",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "bb": {
+    "name": "Worktrunk",
+    "description": "Manage BB thread worktrees with Worktrunk (wt) hooks, path templates, and live thread markers.",
+    "branding": {
+      "icon": "GitBranch"
+    },
+    "server": "./server.ts",
+    "host": "./host.ts",
+    "app": "./app.tsx",
+    "skills": []
+  },
+  "bbMarketplace": {
+    "category": "cloud-and-remote",
+    "secondaryCategories": [
+      "code-and-reviews"
+    ]
+  },
+  "dependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.2",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "26.6.12",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "better-sqlite3": "^12.0.0",
+    "cron-parser": "^5.5.0",
+    "hono": "^4.11.9",
+    "jsdom": "^26.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vitest": "5.1.2"
+  }
+}
