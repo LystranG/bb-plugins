@@ -1,5 +1,11 @@
 # @lystran/bb-plugin-worktrunk
 
+## 0.1.3
+
+### Patch Changes
+
+- f64b124: - Move plugin TypeScript source modules into `src/` and pack runtime `src/` files alongside prebuilt `dist/` artifacts while excluding test files.
+
 ## 0.1.2
 
 ### Patch Changes
