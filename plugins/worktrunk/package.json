@@ -1,6 +1,6 @@
 {
   "name": "@lystran/bb-plugin-worktrunk",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Create and manage BB thread worktrees with Worktrunk (wt), including hooks, custom path templates, and live status markers.",
   "license": "MIT",
   "type": "module",

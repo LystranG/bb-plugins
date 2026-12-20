@@ -1,6 +1,6 @@
 {
   "name": "@lystran/bb-plugin-fonts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Customize BB interface, code, diff, serif, and terminal fonts with live previews and local font discovery.",
   "license": "MIT",
   "type": "module",
