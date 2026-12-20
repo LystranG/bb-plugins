@@ -4,6 +4,10 @@
   "name": "bb-plugins",
   "plugins": [
     {
+      "name": "fonts",
+      "source": "./plugins/fonts"
+    },
+    {
       "name": "worktrunk",
       "source": "./plugins/worktrunk"
     }

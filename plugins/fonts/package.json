@@ -1,0 +1,67 @@
+{
+  "name": "@lystran/bb-plugin-fonts",
+  "version": "0.1.0",
+  "description": "Customize BB interface, code, diff, serif, and terminal fonts with live previews and local font discovery.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LystranG/bb-plugins.git",
+    "directory": "plugins/fonts"
+  },
+  "keywords": [
+    "bb-plugin",
+    "fonts",
+    "typography",
+    "terminal",
+    "appearance",
+    "diffs"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "bb": ">=0.52.0",
+    "bbPluginSdk": ">=0.6.255"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "assets/icon.svg",
+    "PLUGIN_OVERVIEW.md",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "bb": {
+    "name": "Fonts",
+    "description": "Customize BB interface, code, diff, serif, and terminal fonts with live previews and local font discovery.",
+    "branding": {
+      "icon": "./assets/icon.svg"
+    },
+    "server": "./src/server.ts",
+    "app": "./src/app.tsx",
+    "skills": []
+  },
+  "bbMarketplace": {
+    "category": "utilities"
+  },
+  "dependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "26.6.12",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^26.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vitest": "5.1.2"
+  }
+}
