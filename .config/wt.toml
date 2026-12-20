@@ -1,0 +1,7 @@
+#:schema https://worktrunk.dev/schema/project-config.json
+
+[pre-start]
+deps = "pnpm install --frozen-lockfile"
+
+[pre-merge]
+verify = "pnpm run verify"
