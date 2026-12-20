@@ -11,6 +11,7 @@ This repository is a pnpm TypeScript monorepo for developing, verifying, and pub
 
 ```text
 .
+├── .bb-env-setup.sh           # BB managed worktree setup hook (installs workspace dependencies)
 ├── .bb/
 │   └── plugins.json           # BB collection manifest indexing every plugins/<name> (minItems: 1)
 ├── .changeset/
@@ -110,9 +111,10 @@ BB's Git installer runs `npm install --prefix <pluginDir> --ignore-scripts --omi
   6. `pnpm run pack:check` (`bb plugin build` + `npm pack --dry-run --json`)
   7. `pnpm run publish:check` (`bb plugin publish --check --offline`)
 
-## Local Development & Worktrunk
+## Local Development & Worktrees
 
-- `.config/wt.toml` runs `pnpm install --frozen-lockfile` on `pre-start` (when creating a worktree) and `pnpm run verify` on `pre-merge`.
+- `.bb-env-setup.sh` installs workspace dependencies (`pnpm install --frozen-lockfile`) automatically when BB creates a managed worktree.
+- `.config/wt.toml` runs `pnpm install --frozen-lockfile` on `pre-start` (when creating a Worktrunk worktree) and `pnpm run verify` on `pre-merge`.
 - Local BB plugin loop:
 
   ```bash
