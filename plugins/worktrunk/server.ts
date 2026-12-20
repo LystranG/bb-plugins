@@ -25,6 +25,26 @@ import { validateBranchName } from "./wt-cli";
 const HOST_MUTATION_TIMEOUT_MS = 15 * 60 * 1000;
 const HOST_QUERY_TIMEOUT_MS = 15_000;
 const AVAILABILITY_CACHE_TTL_MS = 15_000;
+const ENVIRONMENT_HYDRATE_PAGE_SIZE = 200;
+
+type WorktrunkOwnershipMode = "managed" | "adopted";
+
+function buildAgentInstructions(mode: WorktrunkOwnershipMode): string {
+  if (mode === "adopted") {
+    return [
+      "This BB thread is attached to an existing Worktrunk (`wt`) worktree (not BB's built-in git-worktree provider).",
+      "- Use `wt` commands when inspecting or merging branches (for example `wt list` or `wt merge --no-remove`).",
+      "- Do NOT remove this worktree directory from inside this active thread; BB does not auto-delete attached worktrees on archive, so remove it outside this thread with `wt remove` only when explicitly requested.",
+    ].join("\n");
+  }
+
+  return [
+    "This BB thread runs in a Worktrunk (`wt`) managed worktree (not BB's built-in git-worktree provider).",
+    "- Use `wt` commands when inspecting or merging branches (for example `wt list` or `wt merge --no-remove`).",
+    "- Do NOT remove the active worktree directory from inside this thread (avoid `wt remove` or plain `wt merge` without `--no-remove` on the current worktree, as deleting the working directory breaks subsequent commands).",
+    "- BB automatically cleans up this worktree via `wt remove` when the thread is archived or deleted.",
+  ].join("\n");
+}
 
 interface AvailabilityCacheEntry {
   expiresAt: number;
@@ -91,6 +111,42 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
 
   // Short per-host TTL avoids hammering `wt --version` on every composer picker render.
   const availabilityCache = new Map<string, AvailabilityCacheEntry>();
+  // Synchronous lookup table for `bb.agents.configure` so only Worktrunk environments receive wt instructions.
+  const worktrunkEnvironments = new Map<string, WorktrunkOwnershipMode>();
+
+  async function hydrateWorktrunkEnvironments(): Promise<void> {
+    try {
+      let offset = 0;
+      while (true) {
+        const page = await bb.sdk.environments.list({
+          environmentProviderId: WORKTRUNK_PROVIDER_ID,
+          limit: ENVIRONMENT_HYDRATE_PAGE_SIZE,
+          offset,
+        });
+        for (const env of page) {
+          if (!worktrunkEnvironments.has(env.id)) {
+            worktrunkEnvironments.set(env.id, "managed");
+          }
+        }
+        if (page.length < ENVIRONMENT_HYDRATE_PAGE_SIZE) break;
+        offset += page.length;
+      }
+    } catch (error) {
+      bb.log.warn(`Could not pre-load existing Worktrunk environments: ${normalizeError(error)}`);
+    }
+  }
+
+  bb.agents.configure((context) => {
+    const envId = context.environment?.id;
+    if (!envId) return { tools: [], skills: [] };
+    const mode = worktrunkEnvironments.get(envId);
+    if (!mode) return { tools: [], skills: [] };
+    return {
+      tools: [],
+      skills: [],
+      instructions: buildAgentInstructions(mode),
+    };
+  });
 
   async function readSettings(): Promise<EffectiveSettings> {
     const raw = await settings.get();
@@ -227,6 +283,7 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
           repositoryPath,
           branch: target.branch,
         };
+        worktrunkEnvironments.set(context.environment.id, "adopted");
         return {
           status: "created",
           path: target.path,
@@ -267,6 +324,7 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
           branch: created.branch,
           baseBranch: created.baseBranch ?? baseBranch,
         };
+        worktrunkEnvironments.set(context.environment.id, "managed");
         return {
           status: "created",
           path: created.path,
@@ -323,6 +381,7 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
           branch: restored.branch,
           baseBranch: restored.baseBranch ?? baseBranch,
         };
+        worktrunkEnvironments.set(context.environment.id, "managed");
         return {
           status: "created",
           path: restored.path,
@@ -339,16 +398,20 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
     },
 
     async remove(context: PluginEnvironmentProviderRemoveContext): Promise<PluginEnvironmentProviderRemoveResult> {
+      const envId = context.environment?.id;
       const resource = parseResource(context.resource);
       if (resource?.mode === "adopted") {
+        if (envId) worktrunkEnvironments.delete(envId);
         return { status: "removed" };
       }
       if (!context.hostId) {
+        if (envId) worktrunkEnvironments.delete(envId);
         return { status: "removed" };
       }
 
       const worktreePath = context.path ?? resource?.path ?? null;
       if (!worktreePath) {
+        if (envId) worktrunkEnvironments.delete(envId);
         return { status: "removed" };
       }
 
@@ -375,6 +438,7 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
           },
           { hostId: context.hostId, signal: context.signal, timeoutMs: HOST_MUTATION_TIMEOUT_MS },
         );
+        if (envId) worktrunkEnvironments.delete(envId);
         return { status: "removed" };
       } catch (error) {
         return {
@@ -498,6 +562,9 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
     try {
       const environment = await bb.sdk.environments.get({ environmentId });
       if (environment.environmentProviderId !== WORKTRUNK_PROVIDER_ID) return;
+      if (!worktrunkEnvironments.has(environment.id)) {
+        worktrunkEnvironments.set(environment.id, "managed");
+      }
       if (!environment.hostId || !environment.path) return;
 
       await hostClient.call(
@@ -534,4 +601,6 @@ export default async function worktrunkPlugin(bb: BbPluginApi): Promise<void> {
   bb.events.on("thread.deleted", async ({ thread }) => {
     await syncMarkerForThread(thread.environmentId, null);
   });
+
+  await hydrateWorktrunkEnvironments();
 }

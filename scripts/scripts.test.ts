@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { computeMissingPluginTags } from "./tag-plugins.ts";
-import { validateWorkspace } from "./validate-packages.ts";
+import { validatePackContents, validateWorkspace } from "./validate-packages.ts";
 
 const tempDirs: string[] = [];
 
@@ -120,5 +120,26 @@ describe("computeMissingPluginTags", () => {
         dir: "./plugins/beta",
       },
     ]);
+  });
+});
+
+describe("validatePackContents", () => {
+  it("flags missing manifest entry source files or prebuilt dist artifacts", () => {
+    const errors = validatePackContents(
+      "plugins/demo",
+      {
+        bb: {
+          server: "./server.ts",
+          host: "./host.ts",
+          app: "./app.tsx",
+        },
+      },
+      new Set(["dist/server.js", "dist/server.meta.json", "dist/host.js", "dist/host.meta.json"]),
+    );
+
+    expect(errors.some((line) => line.includes('missing bb.server file "server.ts"'))).toBe(true);
+    expect(errors.some((line) => line.includes('missing bb.host file "host.ts"'))).toBe(true);
+    expect(errors.some((line) => line.includes('missing bb.app file "app.tsx"'))).toBe(true);
+    expect(errors.some((line) => line.includes('missing prebuilt "dist/app.js"'))).toBe(true);
   });
 });

@@ -4,6 +4,7 @@ import {
   createFakePluginHost,
   experimental_scanPublicSdkOnly,
   makeHostResponse,
+  makePluginAgentConfigurationContext,
   makeThreadResponse,
 } from "@get-bb/plugin-sdk/testing";
 import { describe, expect, it, vi } from "vitest";
@@ -17,6 +18,7 @@ describe("worktrunk server plugin", () => {
     const scan = await experimental_scanPublicSdkOnly(packageRoot, {
       allow: [
         /^@get-bb\/plugin-sdk\/environment-provider$/,
+        /^@radix-ui\/react-popover$/,
         /^react$/,
         /^react-dom$/,
         /^vitest(\/config)?$/,
@@ -266,6 +268,92 @@ describe("worktrunk server plugin", () => {
       { worktreePath: "/repos/demo.feat", marker: "💬" },
       { worktreePath: "/repos/demo.feat", marker: null },
     ]);
+
+    await harness.lifecycle.dispose();
+  });
+
+  it("injects Worktrunk agent instructions only for Worktrunk environments", async () => {
+    const { bb, harness } = createFakePluginHost({
+      pluginId: "worktrunk",
+      experimental_hostEntry: true,
+      sdk: {
+        environments: {
+          list: async () => [{ id: "env_hydrated", environmentProviderId: WORKTRUNK_PROVIDER_ID }] as never,
+        },
+      },
+      experimental_callHostRpc: async ({ method }) => {
+        if (method === "createWorktree") {
+          return { path: "/repos/demo.feat", branch: "feat", baseBranch: "main", action: "created" };
+        }
+        if (method === "listWorktrees") {
+          return {
+            defaultBranch: "main",
+            worktrees: [
+              {
+                path: "/repos/demo.existing",
+                branch: "existing",
+                main: false,
+                detached: false,
+                locked: false,
+                prunable: false,
+              },
+            ],
+          };
+        }
+        if (method === "removeWorktree") {
+          return { removed: true, branchOutcome: "deleted" };
+        }
+        throw new Error(`Unexpected method ${method}`);
+      },
+    });
+
+    await plugin(bb);
+
+    // Hydrated environment from startup receives managed instructions.
+    const hydrated = await harness.behavior.resolveAgentConfiguration(
+      makePluginAgentConfigurationContext({
+        environment: { id: "env_hydrated", path: "/repos/demo.old" },
+      }),
+    );
+    expect(hydrated.instructions).toContain("Worktrunk (`wt`) managed worktree");
+    expect(hydrated.instructions).toContain("wt merge --no-remove");
+
+    // Non-Worktrunk environment receives no instructions.
+    const nativeEnv = await harness.behavior.resolveAgentConfiguration(
+      makePluginAgentConfigurationContext({
+        environment: { id: "env_native", path: "/bb/worktrees/native" },
+      }),
+    );
+    expect(nativeEnv.instructions).toBeNull();
+
+    // Adopted Worktrunk environment receives attached-specific instructions.
+    const provider = harness.registrations.environmentProviders.get(WORKTRUNK_PROVIDER_ID);
+    if (!provider || !("apiVersion" in provider) || provider.apiVersion !== 2) {
+      throw new Error("Expected v2 provider");
+    }
+
+    await provider.create({
+      project: { id: "proj_1" } as never,
+      host: makeHostResponse({ id: "host_1" }),
+      projectCheckout: { path: "/repos/demo", ownsPath: false },
+      gitRemote: null,
+      inputs: { kind: "existing", path: "/repos/demo.existing", branch: "existing" },
+      environment: { id: "env_adopted", name: null, projectId: "proj_1" },
+      attempt: 1,
+      pathKey: "pk_adopted",
+      report: { step: vi.fn(), log: vi.fn() },
+      signal: new AbortController().signal,
+      branchName: async () => "unused",
+      setup: vi.fn(async () => undefined),
+      adopt: vi.fn(async () => undefined),
+    });
+
+    const adoptedConfig = await harness.behavior.resolveAgentConfiguration(
+      makePluginAgentConfigurationContext({
+        environment: { id: "env_adopted", path: "/repos/demo.existing" },
+      }),
+    );
+    expect(adoptedConfig.instructions).toContain("attached to an existing Worktrunk (`wt`) worktree");
 
     await harness.lifecycle.dispose();
   });

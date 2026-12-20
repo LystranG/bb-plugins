@@ -9,6 +9,7 @@ Worktrunk adds a `worktrunk` environment provider to BB backed by the [Worktrunk
 - Restore archived threads back onto their previous branch when reopened.
 - Clean up retired worktrees cleanly via `wt remove --foreground` after terminating lingering processes.
 - Sync BB thread running, waiting, and error states to `wt config state marker` so terminal `wt list` reflects live BB agent activity.
+- Automatically inform coding agents running inside Worktrunk threads that the workspace is managed by `wt` (distinguishing managed vs attached worktrees and guiding safe `wt merge --no-remove` workflows).
 - Works across local and remote enrolled BB machines where `wt` is installed.
 
 ## Requirements

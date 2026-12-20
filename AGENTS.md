@@ -59,7 +59,7 @@ This repository is a pnpm TypeScript monorepo for developing, verifying, and pub
   - `"type": "module"`, `"license": "MIT"`, `"publishConfig": { "access": "public" }`, and `"repository"` with `"directory": "plugins/<name>"`.
   - `"keywords"` containing `"bb-plugin"` plus up to 10 lowercase kebab-case search tags.
   - `"engines"` with `"node": ">=22.19.0"` (and optional `"bb"` / `"bbPluginSdk"`).
-  - `"files"` including `"dist"`, `"PLUGIN_OVERVIEW.md"`, `"README.md"`, and any referenced icons/screenshots.
+  - `"files"` including `"dist"`, every declared `bb.server` / `bb.host` / `bb.app` entry file and its runtime source modules (BB's npm installer checks that manifest entry files exist on disk alongside `dist/`), `"PLUGIN_OVERVIEW.md"`, `"README.md"`, and any referenced icons/screenshots.
   - `"bb"` with `name`, concise `description` (`<=140` chars), `server`, `branding` (`icon` or `logo.light`), optional `app` / `host` / `skills` (`[]` to opt out if none).
   - `"bbMarketplace"` with a valid live Marketplace `category` (e.g. `cloud-and-remote`, `code-and-reviews`, `agents-and-providers`, `thread-content`, `thread-management`, `tasks-and-workflows`, `utilities`, etc. — verify live categories with `bb plugin publish --check --source npm --json ./plugins/<name>`).
 - `PLUGIN_OVERVIEW.md` must be UTF-8, `<=4000` characters, start with `##` headings (no `#` title), contain no raw HTML/images/tables, and use HTTPS links only.

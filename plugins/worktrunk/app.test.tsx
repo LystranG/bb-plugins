@@ -4,7 +4,7 @@ import { fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 describe("worktrunk app UI", () => {
-  it("emits ready defaults and switches between new and existing worktree modes", async () => {
+  it("renders a compact native-style trigger and popover for branches, existing worktrees, and settings", async () => {
     const app = await loadPluginApp(() => import("./app"));
     const inputRegistration = app.environmentProviderInputs[0];
     expect(inputRegistration).toBeDefined();
@@ -20,6 +20,7 @@ describe("worktrunk app UI", () => {
         onChange,
       },
       {
+        pluginId: "worktrunk",
         rpc: {
           listProjectWorktrees: async () => ({
             available: true,
@@ -47,9 +48,19 @@ describe("worktrunk app UI", () => {
       value: { kind: "create", baseBranch: { kind: "default" } },
     });
 
-    await slot.findByText("Existing (1)");
+    await slot.findByText("main");
 
-    const branchInput = slot.getByLabelText("Branch name");
+    // Open the compact trigger popover
+    fireEvent.click(slot.getByRole("combobox", { name: "Worktrunk" }));
+
+    // Validate custom branch name inside the popover
+    const branchInput = await slot.findByLabelText("New branch name");
+    fireEvent.change(branchInput, { target: { value: "bad branch" } });
+    expect(onChange).toHaveBeenLastCalledWith({
+      status: "blocked",
+      reason: "Branch name cannot contain whitespace.",
+    });
+
     fireEvent.change(branchInput, { target: { value: "feat/custom" } });
     expect(onChange).toHaveBeenLastCalledWith({
       status: "ready",
@@ -60,13 +71,10 @@ describe("worktrunk app UI", () => {
       },
     });
 
-    fireEvent.change(branchInput, { target: { value: "bad branch" } });
-    expect(onChange).toHaveBeenLastCalledWith({
-      status: "blocked",
-      reason: "Branch name cannot contain whitespace.",
-    });
-
-    fireEvent.click(slot.getByText("Existing (1)"));
+    // Switch to Existing worktree list and select one
+    fireEvent.click(slot.getByText("Existing worktree"));
+    const existingRow = await slot.findByText("feat/ui");
+    fireEvent.click(existingRow);
     expect(onChange).toHaveBeenLastCalledWith({
       status: "ready",
       value: {
@@ -74,6 +82,14 @@ describe("worktrunk app UI", () => {
         path: "/repos/demo.feat-ui",
         branch: "feat/ui",
       },
+    });
+
+    // Re-open and click settings link
+    fireEvent.click(slot.getByRole("combobox", { name: "Worktrunk" }));
+    fireEvent.click(await slot.findByText("Worktrunk settings"));
+    expect(slot.inspection.navigateCalls).toContainEqual({
+      method: "experimental_toPluginManagement",
+      pluginId: "worktrunk",
     });
 
     slot.lifecycle.unmount();

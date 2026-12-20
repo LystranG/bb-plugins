@@ -252,6 +252,76 @@ export function validateWorkspace(rootDir: string): string[] {
   return errors;
 }
 
+function normalizeRelativePath(relPath: string): string {
+  return relPath.replace(/^\.\//, "");
+}
+
+export function validatePackContents(location: string, manifest: PluginManifest, packedFiles: Set<string>): string[] {
+  const errors: string[] = [];
+  const bb = manifest.bb;
+  if (!bb) return errors;
+
+  // BB's npm installer validates that manifest entry files exist on disk alongside prebuilt dist/ bundles.
+  if (bb.server) {
+    const serverPath = normalizeRelativePath(bb.server);
+    if (!packedFiles.has(serverPath)) {
+      errors.push(`${location}: npm tarball is missing bb.server file "${serverPath}" (add it to package.json#files)`);
+    }
+    for (const artifact of ["dist/server.js", "dist/server.meta.json"]) {
+      if (!packedFiles.has(artifact)) {
+        errors.push(`${location}: npm tarball is missing prebuilt "${artifact}"`);
+      }
+    }
+  }
+
+  if (bb.host) {
+    const hostPath = normalizeRelativePath(bb.host);
+    if (!packedFiles.has(hostPath)) {
+      errors.push(`${location}: npm tarball is missing bb.host file "${hostPath}" (add it to package.json#files)`);
+    }
+    for (const artifact of ["dist/host.js", "dist/host.meta.json"]) {
+      if (!packedFiles.has(artifact)) {
+        errors.push(`${location}: npm tarball is missing prebuilt "${artifact}"`);
+      }
+    }
+  }
+
+  if (bb.app) {
+    const appPath = normalizeRelativePath(bb.app);
+    if (!packedFiles.has(appPath)) {
+      errors.push(`${location}: npm tarball is missing bb.app file "${appPath}" (add it to package.json#files)`);
+    }
+    for (const artifact of ["dist/app.js", "dist/app.css", "dist/app.meta.json"]) {
+      if (!packedFiles.has(artifact)) {
+        errors.push(`${location}: npm tarball is missing prebuilt "${artifact}"`);
+      }
+    }
+  }
+
+  return errors;
+}
+
+function runPackCheck(directory: string, location: string, manifest: PluginManifest): string[] {
+  const result = spawnSync("npm", ["pack", "--dry-run", "--json"], {
+    cwd: directory,
+    env: process.env,
+    encoding: "utf8",
+  });
+  if (result.status !== 0) {
+    const details = [result.stdout.trim(), result.stderr.trim()].filter(Boolean).join("\n");
+    return [`${location}: npm pack --dry-run failed:\n${details || `exit code ${result.status ?? "unknown"}`}`];
+  }
+
+  try {
+    const parsed = JSON.parse(result.stdout) as Array<{ files?: Array<{ path: string }> }>;
+    const packedFiles = new Set((parsed[0]?.files ?? []).map((file) => file.path));
+    return validatePackContents(location, manifest, packedFiles);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return [`${location}: failed to parse npm pack --dry-run --json output: ${message}`];
+  }
+}
+
 function runCommand(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, label: string): string[] {
   const result = spawnSync(command, args, { cwd, env, encoding: "utf8" });
   if (result.status === 0) return [];
@@ -323,15 +393,8 @@ function main(): void {
           );
         }
         if (runPack) {
-          errors.push(
-            ...runCommand(
-              "npm",
-              ["pack", "--dry-run", "--json"],
-              directory,
-              process.env,
-              `${location}: npm pack --dry-run`,
-            ),
-          );
+          const manifest = readJson<PluginManifest>(join(directory, "package.json"));
+          errors.push(...runPackCheck(directory, location, manifest));
         }
         if (runPublishCheck) {
           errors.push(
