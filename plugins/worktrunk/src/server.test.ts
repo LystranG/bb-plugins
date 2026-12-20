@@ -1,4 +1,4 @@
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   createFakePluginHost,
@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { WORKTRUNK_PROVIDER_ID } from "./contract";
 import plugin from "./server";
 
-const packageRoot = dirname(fileURLToPath(import.meta.url));
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("worktrunk server plugin", () => {
   it("uses only public BB SDK exports and local files", async () => {

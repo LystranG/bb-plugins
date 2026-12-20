@@ -30,11 +30,12 @@ This repository is a pnpm TypeScript monorepo for developing, verifying, and pub
 │       ├── vitest.config.ts   # Vitest config with BB testing globalSetup
 │       ├── PLUGIN_OVERVIEW.md # BB Marketplace store description (<=4000 chars)
 │       ├── README.md          # User & developer documentation
-│       ├── contract.ts        # Shared Zod schemas & RPC contracts (browser-safe, no Node APIs)
-│       ├── server.ts          # Required backend plugin factory (`export default async function(bb)`)
-│       ├── host.ts            # Optional full-trust Node 22 host entry (`experimental_defineHostEntry`)
-│       ├── app.tsx            # Optional React frontend entry (`definePluginApp`)
-│       ├── *.test.ts(x)       # Co-located unit, host, server, and UI tests
+│       ├── src/
+│       │   ├── contract.ts    # Shared Zod schemas & RPC contracts (browser-safe, no Node APIs)
+│       │   ├── server.ts      # Required backend plugin factory (`export default async function(bb)`)
+│       │   ├── host.ts        # Optional full-trust Node 22 host entry (`experimental_defineHostEntry`)
+│       │   ├── app.tsx        # Optional React frontend entry (`definePluginApp`)
+│       │   └── *.test.ts(x)   # Co-located unit, host, server, and UI tests
 │       └── assets/            # Optional local SVG icons or screenshots (>=1200px, <=2 MiB)
 ├── scripts/
 │   ├── validate-packages.ts   # Manifest, collection, build, typecheck, pack, and publish checks
