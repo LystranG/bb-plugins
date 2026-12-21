@@ -4,8 +4,8 @@
   "name": "bb-plugins",
   "plugins": [
     {
-      "name": "fonts",
-      "source": "./plugins/fonts"
+      "name": "custom-fonts",
+      "source": "./plugins/custom-fonts"
     },
     {
       "name": "worktrunk",

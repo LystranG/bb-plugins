@@ -13,7 +13,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("fonts plugin app & content script", () => {
+describe("custom-fonts plugin app & content script", () => {
   it("mounts global typography styles, reacts to #bb-app-theme mutations, and cleans up on dispose", async () => {
     const themeStyle = document.createElement("style");
     themeStyle.id = "bb-app-theme";
@@ -23,12 +23,12 @@ describe("fonts plugin app & content script", () => {
     const saved = createDefaultConfig();
     saved.terminal.families = ["Maple Mono NF", "PingFang SC"];
     saved.code.families = ["JetBrains Mono"];
-    writeStoredConfig("fonts", saved, "writer-1", localStorage);
+    writeStoredConfig("custom-fonts", saved, "writer-1", localStorage);
 
     const app = await loadPluginApp(() => import("./app"));
-    const mounted = await mountPluginContentScripts(app, { pluginId: "fonts" });
+    const mounted = await mountPluginContentScripts(app, { pluginId: "custom-fonts" });
 
-    const injected = document.head.querySelector('style[data-bb-fonts-plugin="fonts"]');
+    const injected = document.head.querySelector('style[data-bb-fonts-plugin="custom-fonts"]');
     expect(injected).toBeTruthy();
     expect(injected?.textContent).toContain('--font-terminal: "Maple Mono NF", "PingFang SC", monospace !important;');
     expect(injected?.textContent).toContain('--diffs-font-family: "JetBrains Mono", monospace !important;');
@@ -38,18 +38,18 @@ describe("fonts plugin app & content script", () => {
     // Palette change inside #bb-app-theme triggers a refresh without error.
     themeStyle.textContent = ":root { --text-sm: 14px; }";
     await waitFor(() => {
-      expect(document.head.querySelector('style[data-bb-fonts-plugin="fonts"]')?.textContent).toContain(
+      expect(document.head.querySelector('style[data-bb-fonts-plugin="custom-fonts"]')?.textContent).toContain(
         "--font-terminal",
       );
     });
 
     await mounted.lifecycle.dispose();
-    expect(document.head.querySelector('style[data-bb-fonts-plugin="fonts"]')).toBeNull();
+    expect(document.head.querySelector('style[data-bb-fonts-plugin="custom-fonts"]')).toBeNull();
   });
 
-  it("renders the Fonts settings section, live-previews terminal & code edits, saves, and handles discard", async () => {
+  it("renders the Custom Fonts settings section, live-previews terminal & code edits, saves, and handles discard", async () => {
     const app = await loadPluginApp(() => import("./app"));
-    const mounted = await mountPluginContentScripts(app, { pluginId: "fonts" });
+    const mounted = await mountPluginContentScripts(app, { pluginId: "custom-fonts" });
 
     const settingsRegistration = app.settingsSections[0];
     expect(settingsRegistration).toBeDefined();
@@ -59,7 +59,7 @@ describe("fonts plugin app & content script", () => {
       settingsRegistration,
       {},
       {
-        pluginId: "fonts",
+        pluginId: "custom-fonts",
         rpc: {
           listSystemFonts: async () => ({
             families: ["Maple Mono NF CN", "PingFang SC", "JetBrainsMono Nerd Font Mono"],
@@ -91,7 +91,7 @@ describe("fonts plugin app & content script", () => {
 
     // Live preview immediately updates injected <style>
     await waitFor(() => {
-      const styleText = document.head.querySelector('style[data-bb-fonts-plugin="fonts"]')?.textContent ?? "";
+      const styleText = document.head.querySelector('style[data-bb-fonts-plugin="custom-fonts"]')?.textContent ?? "";
       expect(styleText).toContain('--font-terminal: "Maple Mono NF CN", "PingFang SC", monospace !important;');
     });
 
@@ -102,7 +102,7 @@ describe("fonts plugin app & content script", () => {
     fireEvent.change(slot.getByLabelText(/Ligatures/i), { target: { value: "on" } });
 
     await waitFor(() => {
-      const styleText = document.head.querySelector('style[data-bb-fonts-plugin="fonts"]')?.textContent ?? "";
+      const styleText = document.head.querySelector('style[data-bb-fonts-plugin="custom-fonts"]')?.textContent ?? "";
       expect(styleText).toContain("--diffs-font-size: 13.5px !important;");
       expect(styleText).toContain("--diffs-line-height: 21.6px !important;");
       expect(styleText).toContain('--diffs-font-features: "liga" 1, "calt" 1 !important;');
@@ -110,7 +110,7 @@ describe("fonts plugin app & content script", () => {
 
     // Save persists under pluginId-scoped key
     fireEvent.click(slot.getByRole("button", { name: "Save settings" }));
-    const persisted = localStorage.getItem(configStorageKey("fonts"));
+    const persisted = localStorage.getItem(configStorageKey("custom-fonts"));
     expect(persisted).toBeTruthy();
     expect(persisted).toContain("Maple Mono NF CN");
     expect(persisted).toContain("13.5");
@@ -119,13 +119,13 @@ describe("fonts plugin app & content script", () => {
     fireEvent.click(slot.getByRole("tab", { name: /Serif/i }));
     fireEvent.change(slot.getByRole("combobox", { name: /Serif font family/i }), { target: { value: "Newsreader" } });
     await waitFor(() => {
-      const styleText = document.head.querySelector('style[data-bb-fonts-plugin="fonts"]')?.textContent ?? "";
+      const styleText = document.head.querySelector('style[data-bb-fonts-plugin="custom-fonts"]')?.textContent ?? "";
       expect(styleText).toContain('--font-serif: "Newsreader", serif !important;');
     });
 
     fireEvent.click(slot.getByRole("button", { name: "Discard" }));
     await waitFor(() => {
-      const styleText = document.head.querySelector('style[data-bb-fonts-plugin="fonts"]')?.textContent ?? "";
+      const styleText = document.head.querySelector('style[data-bb-fonts-plugin="custom-fonts"]')?.textContent ?? "";
       expect(styleText).not.toContain("Newsreader");
       expect(styleText).toContain("Maple Mono NF CN");
     });

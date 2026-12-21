@@ -1,6 +1,6 @@
-# `@lystran/bb-plugin-fonts`
+# `@lystran/bb-plugin-custom-fonts`
 
-Customize BB's **Interface**, **Code & Diffs**, **Terminal**, and **Serif** typography from **Settings -> Plugins -> Fonts** with live specimen previews, fallback font stacks, and client-local persistence.
+Customize BB's **Interface**, **Code & Diffs**, **Terminal**, and **Serif** typography from **Settings -> Plugins -> Custom Fonts** with live specimen previews, fallback font stacks, and client-local persistence.
 
 ## Features
 
@@ -26,14 +26,14 @@ BB `0.52.0` reads `--font-terminal` when creating a terminal and when the active
 Install from the local repository during development:
 
 ```bash
-bb plugin install ./plugins/fonts --yes
-bb plugin dev ./plugins/fonts
+bb plugin install ./plugins/custom-fonts --yes
+bb plugin dev ./plugins/custom-fonts
 ```
 
 Or install from npm once published:
 
 ```bash
-bb plugin install npm:@lystran/bb-plugin-fonts
+bb plugin install npm:@lystran/bb-plugin-custom-fonts
 ```
 
 ## Development & Verification
@@ -42,6 +42,6 @@ From the repository root:
 
 ```bash
 pnpm install
-pnpm --filter @lystran/bb-plugin-fonts test
+pnpm --filter @lystran/bb-plugin-custom-fonts test
 pnpm run verify
 ```

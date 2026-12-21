@@ -1,6 +1,6 @@
 ## Overview
 
-Fonts adds a dedicated **Fonts** section under **Settings -> Plugins -> Fonts** so you can customize BB's interface, code and diff viewer, integrated terminal, and serif typography directly from the app with live previews.
+Custom Fonts adds a dedicated **Custom Fonts** section under **Settings -> Plugins -> Custom Fonts** so you can customize BB's interface, code and diff viewer, integrated terminal, and serif typography directly from the app with live previews.
 
 ## Features
 

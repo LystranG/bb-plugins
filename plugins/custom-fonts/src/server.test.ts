@@ -7,7 +7,7 @@ import { enumerateSystemFonts } from "./system-fonts";
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-describe("fonts server plugin", () => {
+describe("custom-fonts server plugin", () => {
   it("uses only public BB SDK exports and local files", async () => {
     const scan = await experimental_scanPublicSdkOnly(packageRoot, {
       allow: [/^react$/, /^react-dom$/, /^vitest(\/config)?$/, /^@testing-library\/react$/],
@@ -17,9 +17,9 @@ describe("fonts server plugin", () => {
   });
 
   it("registers the listSystemFonts RPC handler and logs startup", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "fonts" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "custom-fonts" });
     await plugin(bb);
-    expect(harness.logEntries.some((entry) => entry.message.includes("Fonts plugin loaded"))).toBe(true);
+    expect(harness.logEntries.some((entry) => entry.message.includes("Custom Fonts plugin loaded"))).toBe(true);
     expect(harness.registrations.rpcMethods).toContain("listSystemFonts");
   });
 });

@@ -15,5 +15,5 @@ export default async function fontsPlugin(bb: BbPluginApi): Promise<void> {
     },
   });
 
-  bb.log.info("Fonts plugin loaded; typography preferences are stored per client.");
+  bb.log.info("Custom Fonts plugin loaded; typography preferences are stored per client.");
 }

@@ -1,17 +1,18 @@
 {
-  "name": "@lystran/bb-plugin-fonts",
-  "version": "0.2.0",
+  "name": "@lystran/bb-plugin-custom-fonts",
+  "version": "0.1.0",
   "description": "Customize BB interface, code, diff, serif, and terminal fonts with live previews and local font discovery.",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/LystranG/bb-plugins.git",
-    "directory": "plugins/fonts"
+    "directory": "plugins/custom-fonts"
   },
   "keywords": [
     "bb-plugin",
     "fonts",
+    "custom-fonts",
     "typography",
     "terminal",
     "appearance",
@@ -38,7 +39,7 @@
     "test": "vitest run"
   },
   "bb": {
-    "name": "Fonts",
+    "name": "Custom Fonts",
     "description": "Customize BB interface, code, diff, serif, and terminal fonts with live previews and local font discovery.",
     "branding": {
       "icon": "./assets/icon.svg"

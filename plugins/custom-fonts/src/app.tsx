@@ -798,8 +798,8 @@ export default definePluginApp((app) => {
   });
 
   app.slots.settingsSection({
-    id: "fonts-settings",
-    title: "Fonts",
+    id: "custom-fonts-settings",
+    title: "Custom Fonts",
     description: "Customize interface, code, diff, terminal, and serif fonts on this client.",
     component: FontsSettings,
   });
